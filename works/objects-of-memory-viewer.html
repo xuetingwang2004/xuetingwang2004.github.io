@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>物之声 · 作品预览</title>
+  <style>
+    :root{
+      --bg:#0a0a0c;
+      --panel:#121217;
+      --ink:#f4efe6;
+      --muted:#a9a29a;
+      --gold:#d8b46a;
+      --line:rgba(216,180,106,.28);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      background:
+        radial-gradient(900px 520px at 12% -10%,rgba(216,180,106,.10),transparent 60%),
+        radial-gradient(700px 420px at 92% 2%,rgba(255,255,255,.05),transparent 60%),
+        var(--bg);
+      color:var(--ink);
+      font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    body.noscroll{overflow:hidden}
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      display:flex;align-items:center;justify-content:space-between;gap:18px;
+      padding:14px 22px;
+      background:rgba(10,10,12,.82);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--line);
+    }
+    .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+    .brand b{font-size:15px;letter-spacing:.16em;color:var(--gold);white-space:nowrap}
+    .brand span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{
+      appearance:none;border:1px solid var(--line);border-radius:999px;
+      background:rgba(255,255,255,.03);color:var(--ink);
+      padding:9px 15px;font-size:12px;letter-spacing:.06em;
+      text-decoration:none;cursor:pointer;transition:.2s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{border-color:var(--gold);background:rgba(216,180,106,.12);transform:translateY(-1px)}
+    .btn.primary{background:var(--gold);color:#17130a;border-color:var(--gold);font-weight:700}
+    .btn.primary:hover{background:#e7c77e}
+    .wrap{max-width:1480px;margin:0 auto;padding:54px 24px 90px}
+    .head{max-width:900px;margin-bottom:34px}
+    .eyebrow{font-size:12px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;margin-bottom:16px}
+    h1{font-size:clamp(38px,6vw,76px);line-height:.98;margin:0 0 16px;font-weight:600;letter-spacing:-.03em}
+    h1 em{font-style:normal;color:var(--gold)}
+    .sub{font-size:15px;line-height:1.9;color:var(--muted);max-width:720px;margin:0}
+    .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-size:12px;color:var(--muted)}
+    .meta span{border-left:2px solid var(--gold);padding-left:10px}
+    .note{
+      margin:22px 0 0;padding:13px 16px;border:1px dashed var(--line);border-radius:12px;
+      color:var(--muted);font-size:12px;line-height:1.7;background:rgba(255,255,255,.02);
+    }
+    .gallery{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+      gap:18px;margin-top:42px;
+    }
+    .page{margin:0}
+    .thumbbtn{
+      display:block;width:100%;padding:0;border:1px solid rgba(255,255,255,.10);
+      border-radius:12px;overflow:hidden;background:var(--panel);cursor:zoom-in;
+      text-align:left;transition:.25s ease;
+    }
+    .thumbbtn:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+    .thumbbtn img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#ddd}
+    .cap{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:10px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted);
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .cap::after{content:"点击放大 ↗";color:var(--gold)}
+    .lightbox{
+      position:fixed;inset:0;z-index:100;display:none;
+      align-items:center;justify-content:center;
+      background:rgba(5,5,7,.94);padding:64px 90px 80px;
+    }
+    .lightbox.show{display:flex}
+    .lightbox img{
+      max-width:100%;max-height:100%;object-fit:contain;
+      border-radius:8px;box-shadow:0 30px 90px rgba(0,0,0,.65);
+      background:#fff;
+    }
+    .lb-close,.lb-nav{
+      position:absolute;border:1px solid var(--line);background:rgba(18,18,23,.9);
+      color:var(--ink);border-radius:999px;width:44px;height:44px;cursor:pointer;
+      font-size:22px;line-height:1;transition:.2s ease;
+    }
+    .lb-close:hover,.lb-nav:hover{background:var(--gold);color:#17130a;border-color:var(--gold)}
+    .lb-close{top:18px;right:22px;font-size:20px}
+    .lb-prev{left:22px;top:50%;transform:translateY(-50%)}
+    .lb-next{right:22px;top:50%;transform:translateY(-50%)}
+    .lb-counter{
+      position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+      font-size:13px;letter-spacing:.18em;color:var(--gold);
+      background:rgba(10,10,12,.8);border:1px solid var(--line);
+      border-radius:999px;padding:8px 16px;
+    }
+    @media(max-width:720px){
+      .topbar{align-items:flex-start;flex-direction:column}
+      .wrap{padding:36px 16px 70px}
+      .gallery{grid-template-columns:1fr}
+      .lightbox{padding:70px 12px 80px}
+      .lb-prev,.lb-next{width:38px;height:38px;font-size:18px}
+      .lb-prev{left:8px}.lb-next{right:8px}
+    }
+    /* 设计过程与 200 字作品说明（课程作业要求） */
+    .doc{margin:34px 0 8px;padding:26px 28px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .doc h2{font-size:15px;letter-spacing:.24em;color:var(--gold);margin:0 0 20px;font-weight:600}
+    .doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 28px}
+    .doc h3{font-size:13px;color:var(--ink);margin:0 0 7px;letter-spacing:.06em}
+    .doc p{margin:0;font-size:12.5px;line-height:1.85;color:var(--muted)}
+    .doc-summary{margin-top:22px;padding:18px 20px;border-left:2px solid var(--gold);background:rgba(216,180,106,.06);border-radius:0 10px 10px 0}
+    .doc-summary b{display:block;font-size:12px;letter-spacing:.18em;color:var(--gold);margin-bottom:8px}
+    .doc-summary p{font-size:13px;line-height:1.95;color:var(--ink)}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <b>OBJECTS OF MEMORY</b>
+      <span>物之声 · 一个关于“告别”的工作室</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../wang-xueting-resume-v2.html">← 返回简历</a>
+      <a class="btn primary" href="objects-of-memory.pdf" download="物之声-告别工作室.pdf">下载原始 PDF</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="head">
+      <div class="eyebrow">ATB505 · SERVICE DESIGN · COURSE PROJECT</div>
+      <h1>物之声<br><em>告别工作室</em></h1>
+      <p class="sub">
+        研究生课程服务设计项目。小组围绕“告别”这一生活场景，设计一套让物品替人说话、帮助人们整理记忆与情绪的服务体验。
+        下方为完整方案的网页翻页版，点击任意页面可放大查看。
+      </p>
+      <div class="meta">
+        <span>68 页完整方案</span>
+        <span>网页翻页版 · 预览器友好</span>
+        <span>原始文件：PDF 1.7</span>
+      </div>
+      <div class="note">
+        如果你在内置预览里点开 PDF 没有反应，不是文件损坏，而是预览器对新标签 PDF 的支持不稳定；这个网页版可直接逐页查看，也可以点右上角下载原始 PDF。
+      </div>
+    </section>
+
+    <section class="doc" aria-label="设计过程与作品说明">
+      <h2>DESIGN PROCESS · 设计过程 / 200 字作品说明</h2>
+      <div class="doc-grid">
+        <div><h3>01 用户洞察</h3><p>面向 2050 年老龄化与独居趋势，围绕“告别”这一生活场景展开。访谈与趋势研究发现：人们面对旧物时最难的不是丢弃，而是不知道如何安放附着其上的记忆与情绪，缺少一个体面、可参与的整理仪式。</p></div>
+        <div><h3>02 草图与概念</h3><p>从“物品替人说话”的隐喻出发，手绘服务旅程草图，确立以策展为核心的概念：把旧物当作展品，让人通过讲述与选择完成告别，再把可循环再生部分接入后续服务，形成情绪价值与环保价值的闭环。</p></div>
+        <div><h3>03 交互逻辑</h3><p>网页版按 68 页完整方案顺序呈现：缩略图总览 → 点击放大 → 左右按钮或键盘 ← / → 翻页 → Esc 关闭；右上角保留原始 PDF 下载与返回简历入口。评审无需翻文档即可逐页查看，也可快速跳到用户画像、服务蓝图与商业模式章节。</p></div>
+        <div><h3>04 关键参数与调试记录</h3><p>共 68 张页面图，16:9 比例，逐张懒加载；灯箱图片 max-height:100% 保证完整显示；桌面端自适应网格，窄屏切换单列。调试重点：内置预览对 PDF 新标签支持不稳定，因此增加网页翻页版作为主浏览路径，并保留 PDF 下载作为兜底。</p></div>
+      </div>
+      <div class="doc-summary"><b>200 字作品说明</b><p>《物之声·告别工作室》是 ATB505 服务设计课程小组项目，回应 2050 年的“告别”议题。我们从趋势研究与访谈出发，发现人们面对旧物时最难的不是丢弃，而是不知如何安放其上的记忆。团队提出以“策展”为核心的服务概念：让旧物替人说话，把循环再生与个性化告别仪式连接起来。方案含用户画像、服务旅程、触点与商业模式四部分，共 68 页。网页版将方案拆为可逐页浏览的图像，支持放大、键盘翻页与 PDF 下载。项目让我理解：服务设计的价值是把抽象情绪转化为可触摸的流程。</p></div>
+    </section>
+
+    <section class="gallery" id="gallery" aria-label="物之声方案页面"></section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="页面放大预览">
+    <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一页">‹</button>
+    <img id="lbImg" src="" alt="物之声方案页面">
+    <button class="lb-nav lb-next" id="lbNext" aria-label="下一页">›</button>
+    <div class="lb-counter" id="lbCounter">01 / 68</div>
+  </div>
+
+  <script>
+    (function(){
+      var TOTAL = 68;
+      var gallery = document.getElementById('gallery');
+      var lightbox = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lbImg');
+      var lbCounter = document.getElementById('lbCounter');
+      var current = 1;
+
+      function pageSrc(n){
+        return 'objects-of-memory-pages/page-' + String(n).padStart(4,'0') + '.jpg';
+      }
+      function label(n){
+        return String(n).padStart(2,'0') + ' / ' + TOTAL;
+      }
+
+      for(var i=1;i<=TOTAL;i++){
+        var fig = document.createElement('figure');
+        fig.className = 'page';
+        var btn = document.createElement('button');
+        btn.className = 'thumbbtn';
+        btn.type = 'button';
+        btn.setAttribute('data-page', i);
+        btn.setAttribute('aria-label', '打开第 ' + i + ' 页');
+        var img = document.createElement('img');
+        img.loading = 'lazy';
+        img.src = pageSrc(i);
+        img.alt = '物之声 · 第 ' + i + ' 页';
+        var cap = document.createElement('span');
+        cap.className = 'cap';
+        cap.textContent = label(i);
+        btn.appendChild(img);
+        btn.appendChild(cap);
+        fig.appendChild(btn);
+        gallery.appendChild(fig);
+      }
+
+      function openPage(n){
+        current = Math.max(1, Math.min(TOTAL, n));
+        lbImg.src = pageSrc(current);
+        lbImg.alt = '物之声 · 第 ' + current + ' 页';
+        lbCounter.textContent = label(current);
+        lightbox.classList.add('show');
+        document.body.classList.add('noscroll');
+      }
+      function closePage(){
+        lightbox.classList.remove('show');
+        document.body.classList.remove('noscroll');
+        lbImg.src = '';
+      }
+      function step(d){ openPage(current + d); }
+
+      gallery.addEventListener('click', function(e){
+        var btn = e.target.closest('button[data-page]');
+        if(btn){ openPage(parseInt(btn.getAttribute('data-page'),10)); }
+      });
+      document.getElementById('lbClose').addEventListener('click', closePage);
+      document.getElementById('lbPrev').addEventListener('click', function(){step(-1);});
+      document.getElementById('lbNext').addEventListener('click', function(){step(1);});
+      lightbox.addEventListener('click', function(e){ if(e.target === lightbox){ closePage(); } });
+      document.addEventListener('keydown', function(e){
+        if(!lightbox.classList.contains('show')) return;
+        if(e.key === 'Escape') closePage();
+        else if(e.key === 'ArrowLeft') step(-1);
+        else if(e.key === 'ArrowRight') step(1);
+      });
+    })();
+  </script>
+</body>
+</html>
